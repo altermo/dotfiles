@@ -135,9 +135,6 @@ hl.bind(mainMod'ALT+H',hl.dsp.exec_cmd[[
   test -z "$e"&&exit
   hyprctl notify -1 3000 "rgb(ffa500)" "setting screen shader to *$e*"
   hyprctl eval "hl.config{decoration={screen_shader='shaders/$e'}}"
-  hyprctl eval "hl.config{debug={damage_tracking=0}}"
-  sleep 0.1
-  hyprctl eval "hl.config{debug={damage_tracking=2}}"
   ]])
 hl.bind(mainMod'ALT+E',function()
   local editor=os.getenv('EDITOR')=='nvim' and 'hx' or 'nvim'

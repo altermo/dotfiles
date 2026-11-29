@@ -1,5 +1,5 @@
 if not status --is-interactive;exit;end
-if tty>/dev/null&&test (math (date +%s) - (stat -c %Y /tmp/gh.not 2>/dev/null||echo 0)) -gt 60
+if test (math (date +%s) - (stat -c %Y /tmp/gh.not 2>/dev/null||echo 0)) -gt 60&&tty>/dev/null
     sh -c 'timeout 1 ping github.com >/dev/null 2>&1 -c 1||exit
     notif=$(gh api notifications|jq "length")
     test 0 = "$notif"||echo -e "\e[7m\ngithub: you have received $notif notifications\e[0m"'&
@@ -24,8 +24,8 @@ set fish_greeting
 set -x PAGER 'less -RF'
 set -x MANPAGER 'nvim --clean +Man!'
 
-set -x HISTFILE /home/user/.local/state/bash_history
-set -x PYTHON_HISTORY /home/user/.local/state/python_history
+set -x HISTFILE ~/.local/state/bash_history
+set -x PYTHON_HISTORY ~/.local/state/python_history
 
 set fish_key_bindings fish_hybrid_key_bindings
 set fish_cursor_insert      line
@@ -64,8 +64,7 @@ end
 
 zoxide init fish|source
 
-alias invim 'test $NVIM'
-if invim
+if test $NVIM
     function __hook_nvim_lcd -v PWD;nvr -c "silent! lcd $PWD" &;end
     nvr -c "silent! lcd $PWD" &
 end
@@ -121,9 +120,9 @@ abbr v nvim
 abbr wifi nmtui-connect
 ## use other
 alias_ ed "nvim --clean -E"
-alias ls 'eza -aF'
-alias l 'eza -F'
-alias ll 'eza -F -lh --git'
+function ls;eza -aF $argv;end
+function l;eza -F $argv;end
+function ll;eza -F -lh --git $argv;end
 alias_ la 'eza -aF -lh --git'
 alias_ more "$PAGER"
 alias_ less "$PAGER"
@@ -139,7 +138,7 @@ abbr df lsblk
 
 # ;; nvim
 function nvim
-    if string match -q -r -- '^[-+]' $argv;or not invim
+    if string match -q -r -- '^[-+]' $argv;or not test $NVIM
         env nvim $argv
         return
     end
@@ -147,7 +146,7 @@ function nvim
     kill (cut -f 6 -d " " /proc/$fish_pid/stat)
 end
 function yazi
-    if not invim
+    if not test $NVIM
         env yazi --cwd-file=/tmp/yazi.cwd $argv
     else
         env yazi --chooser-file=/tmp/yazi.out --cwd-file=/tmp/yazi.cwd $argv
